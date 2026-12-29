@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
+import argparse
 import ctypes
+import re
 import sys
 from pathlib import Path
 
@@ -20,9 +22,6 @@ S = ctypes.c_char_p
 def safe(s):
     return "".join(c if c.isprintable() else ascii(c)[1:-1] for c in str(s))
 
-
-import argparse
-import re
 
 end = bind("value_end", S, U)
 relation = bind("relation", U, U, U)

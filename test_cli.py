@@ -30,4 +30,10 @@ with tempfile.TemporaryDirectory() as d:
     for line in ["A=SECRET\nA=SECRET", 'A="SECRET']:
         a.write_text(line)
         assert "SECRET" not in run("a", "b", code=2)
+    assert "SECRET" not in run("a", "b", code=2)
+    a.write_text("A=token")
+    run("generate-example", "a", "--output", "a", code=2)
+    assert a.read_text() == "A=token"
+    run("check", "a", "--example", "absent", code=2)
+    run("a", "a")
 print("CLI checks passed")

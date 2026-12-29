@@ -31,9 +31,9 @@ PAYMENT_KEY     empty    set          empty in local
 
 ## 開発計画
 
-- [ ] コメントや引用符を含むファイルを読み取り、値を表示せずに比較する
-- [ ] `envdiff generate-example` でキーだけを含む `.env.example` を生成する
-- [ ] `envdiff check` で必須キーの欠落を検出し、CI で判定できる終了コードを返す
+- [x] コメントや引用符を含むファイルを読み取り、値を表示せずに比較する
+- [x] `envdiff generate-example` でキーだけを含む `.env.example` を生成する
+- [x] `envdiff check` で必須キーの欠落を検出し、CI で判定できる終了コードを返す
 - [ ] URL、数値、真偽値などの形式を検証する
 
 ## 結果を共有する前に
