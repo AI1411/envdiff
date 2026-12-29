@@ -1,0 +1,5 @@
+Package {
+    name: "envdiff"
+    version: "0.1.0"
+    ffi: Ffi { symbols: ["value_end","relation"] }
+}
