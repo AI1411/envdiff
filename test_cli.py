@@ -36,4 +36,16 @@ with tempfile.TemporaryDirectory() as d:
     assert a.read_text() == "A=token"
     run("check", "a", "--example", "absent", code=2)
     run("a", "a")
+    schema = Path("types.json")
+    schema.write_text('{"URL":"url","N":"integer","OK":"boolean"}')
+    a.write_text("URL=https://test.example\nN=-2\nOK=true")
+    run("validate", "a", "--schema", schema)
+    a.write_text("URL=https://user:SECRET@example.org:bad\nN=5.1")
+    assert run("validate", "a", "--schema", schema, code=1).splitlines() == [
+        "N integer",
+        "OK boolean",
+        "URL url",
+    ]
+    schema.write_text('{"N":"decimal"}')
+    run("validate", "a", "--schema", schema, code=2)
 print("CLI checks passed")

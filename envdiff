@@ -50,15 +50,61 @@ def read(path):
     return values
 
 
+def validate(values, file):
+    import json
+    from urllib.parse import urlsplit
+
+    def url(value):
+        try:
+            parsed = urlsplit(value)
+            _ = parsed.port
+            return (
+                parsed.scheme in ("http", "https")
+                and parsed.hostname
+                and not re.search(r"[\s\x00-\x1f]", value)
+            )
+        except ValueError:
+            return False
+
+    checks = {
+        "url": url,
+        "integer": lambda v: re.fullmatch("[+-]?[0-9]+", v),
+        "boolean": lambda v: v in ("true", "false"),
+    }
+    try:
+        if not file:
+            raise ValueError()
+        schema = json.loads(Path(file).read_text("utf8"))
+        if not isinstance(schema, dict) or any(
+            not re.fullmatch("[a-zA-Z_][a-zA-Z0-9_]*", key)
+            or not isinstance(kind, str)
+            or kind not in checks
+            for key, kind in schema.items()
+        ):
+            raise ValueError()
+    except (ValueError, RecursionError):
+        print("Invalid schema", file=sys.stderr)
+        return 2
+    bad = False
+    for key, kind in sorted(schema.items()):
+        if not checks[kind](values.get(key, "")):
+            print(key, kind)
+            bad = True
+    return int(bad)
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("left")
     p.add_argument("right")
     p.add_argument("--output", default=".env.example")
     p.add_argument("--example", default=".env.example")
+    p.add_argument("--schema")
     a = p.parse_args()
     try:
         b = read(a.right)
+        if a.left == "validate":
+            return validate(b, a.schema)
         if a.left == "generate-example":
             with open(a.output, "x") as f:
                 for k in sorted(b):

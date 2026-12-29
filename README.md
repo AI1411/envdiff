@@ -11,7 +11,9 @@ make check
 ./envdiff --help
 ```
 
-P0 の対象は末尾のタスク表を参照してください。以下の表示例はイメージで、P1 の機能は未実装です。
+## 拡張機能
+
+`./envdiff validate .env --schema types.json` は `{"PORT":"integer","DEBUG":"boolean","API":"url"}` のような JSON を読み込みます。違反時はキーと期待型だけを出力して終了 1、スキーマ不正は終了 2 です。
 
 ## ローカル環境と本番環境を比較する
 
@@ -34,7 +36,7 @@ PAYMENT_KEY     empty    set          empty in local
 - [x] コメントや引用符を含むファイルを読み取り、値を表示せずに比較する
 - [x] `envdiff generate-example` でキーだけを含む `.env.example` を生成する
 - [x] `envdiff check` で必須キーの欠落を検出し、CI で判定できる終了コードを返す
-- [ ] URL、数値、真偽値などの形式を検証する
+- [x] URL、数値、真偽値などの形式を検証する
 
 ## 結果を共有する前に
 
@@ -44,7 +46,7 @@ PAYMENT_KEY     empty    set          empty in local
 
 [要件定義](docs/requirements.md) · [詳細設計](docs/design.md) · [Issue 一覧](https://github.com/AI1411/envdiff/issues)
 
-P0 は初版、P1 は後続の拡張です。
+P0 は初版、P1 は追加機能です。
 
 <a name="tasks"></a>
 
