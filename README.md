@@ -30,3 +30,19 @@ PAYMENT_KEY     empty    set          empty in local
 ## 結果を共有する前に
 
 キー名だけでも利用中のサービスや構成が分かる場合があります。公開するログや Issue には必要な行だけを載せてください。
+
+## 設計と実装タスク
+
+[要件定義](docs/requirements.md) · [詳細設計](docs/design.md) · [Issue 一覧](https://github.com/AI1411/envdiff/issues)
+
+P0 は初版、P1 は後続の拡張です。
+
+<a name="tasks"></a>
+
+| 優先度 | 要件 | タスク | 先行要件 |
+| --- | --- | --- | --- |
+| P0 | [R01](docs/requirements.md#r01) | [#1 値を実行せずに dotenv 形式を解析する](https://github.com/AI1411/envdiff/issues/1) | なし |
+| P0 | [R02](docs/requirements.md#r02) | [#2 キーの状態と差分を安全な表で出力する](https://github.com/AI1411/envdiff/issues/2) | R01 |
+| P0 | [R03](docs/requirements.md#r03) | [#3 キーだけの .env.example を生成する](https://github.com/AI1411/envdiff/issues/3) | R01 |
+| P0 | [R04](docs/requirements.md#r04) | [#4 check で CI の必須キー検証を実装する](https://github.com/AI1411/envdiff/issues/4) | R01、R02 |
+| P1 | [R05](docs/requirements.md#r05) | [#5 スキーマに基づく型検証を追加する](https://github.com/AI1411/envdiff/issues/5) | R04 |
