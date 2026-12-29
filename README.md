@@ -70,3 +70,45 @@ P0 は初版、P1 は追加機能です。
 | P0 | [R03](docs/requirements.md#r03) | [#3 キーだけの .env.example を生成する](https://github.com/AI1411/envdiff/issues/3) | R01 |
 | P0 | [R04](docs/requirements.md#r04) | [#4 check で CI の必須キー検証を実装する](https://github.com/AI1411/envdiff/issues/4) | R01、R02 |
 | P1 | [R05](docs/requirements.md#r05) | [#5 スキーマに基づく型検証を追加する](https://github.com/AI1411/envdiff/issues/5) | R04 |
+
+## 操作例
+
+### 左右の列に比較元のファイル名を表示する
+
+```sh
+envdiff .env.local .env.production
+```
+
+比較の先頭に左右のファイル名を指定順で表示し、同じ名前の場合は区別できる親パスを添える。
+
+### 一致したキーを隠して差分だけを表示する
+
+```sh
+envdiff .env.local .env.production --diff-only
+```
+
+片側のみ・空値との差・値の相違を残し、同一のキーを省く。
+
+### check の結果を欠落と空値に分けて集計する
+
+```sh
+envdiff check .env --example .env.example
+```
+
+必須キー総数・設定済み・欠落・空値の件数を表示し、修正対象を状態別に列挙する。
+
+### 構文エラーにファイル名と修正のヒントを付ける
+
+```sh
+envdiff .env.local .env.production
+```
+
+エラーのあるファイル名、行番号、重複キー・引用符未閉鎖などの理由を表示する。
+
+### 設定例を保存前にプレビューする
+
+```sh
+envdiff generate-example .env --dry-run
+```
+
+保存時と同じ順序でキーと等号だけを標準出力に表示する。

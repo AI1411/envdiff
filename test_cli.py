@@ -49,3 +49,19 @@ with tempfile.TemporaryDirectory() as d:
     schema.write_text('{"N":"decimal"}')
     run("validate", "a", "--schema", schema, code=2)
 print("CLI checks passed")
+
+with tempfile.TemporaryDirectory() as d:
+    os.chdir(d)
+    Path("left").write_text("KEY=abc\nX=xyz")
+    Path("right").write_text("KEY=abc\nX=")
+    s = run("left", "right", "--diff-only", code=1)
+    assert "LEFT left RIGHT right" in s and "same" not in s and "abc" not in s
+    assert "0 differences" in run("left", "left", "--diff-only")
+    assert "empty 1" in run("check", "right", "--example", "left", code=1)
+    assert (
+        run("generate-example", "left", "--dry-run") == "KEY=\nX=\n"
+        and not Path(".env.example").exists()
+    )
+    Path("right").write_text("A=secret\nA=secret")
+    s = run("left", "right", code=2)
+    assert "right:2" in s and "line 1" in s and "secret" not in s

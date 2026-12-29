@@ -29,24 +29,30 @@ relation = bind("relation", U, U, U)
 
 def read(path):
     values = {}
+    first = {}
     for i, line in enumerate(Path(path).read_bytes().split(b"\n"), 1):
         if not line.strip() or line.lstrip().startswith(b"#"):
             continue
         m = re.fullmatch(rb"\s*(?:export\s+)?([a-zA-Z_][a-zA-Z_0-9]*)\s*=(.*)", line)
         if not m:
-            raise ValueError(i)
+            raise ValueError(f"{safe(path)}:{i}: expected KEY=value")
         k = m[1].decode()
         v = m[2]
         n = end(v, len(v))
-        if k in values or n > len(v):
-            raise ValueError(i)
+        if k in values:
+            raise ValueError(
+                f"{safe(path)}:{i}: duplicate key, first defined at line {first[k]}"
+            )
+        if n > len(v):
+            raise ValueError(f"{safe(path)}:{i}: close unmatched quote")
+        first[k] = i
         v = v[:n].strip()
         if v[:1] in (b'"', b"'") and v[-1:] == v[:1]:
             v = v[1:-1]
         try:
             values[k] = v.decode()
         except UnicodeError:
-            raise ValueError(i) from None
+            raise ValueError(f"{safe(path)}:{i}: use UTF-8") from None
     return values
 
 
@@ -100,37 +106,58 @@ def main():
     p.add_argument("--output", default=".env.example")
     p.add_argument("--example", default=".env.example")
     p.add_argument("--schema")
+    p.add_argument("--dry-run", action="store_true")
+    p.add_argument("--diff-only", action="store_true")
     a = p.parse_args()
+    if a.dry_run and a.left != "generate-example":
+        p.error("--dry-run requires generate-example")
     try:
         b = read(a.right)
         if a.left == "validate":
             return validate(b, a.schema)
         if a.left == "generate-example":
+            if a.dry_run:
+                for k in sorted(b):
+                    print(k + "=")
+                return
             with open(a.output, "x") as f:
                 for k in sorted(b):
                     print(k + "=", file=f)
             return
         if a.left == "check":
-            missing = [k for k in sorted(read(a.example)) if not b.get(k)]
+            required = sorted(read(a.example))
+            missing = [k for k in required if not b.get(k)]
+            absent = [k for k in missing if k not in b]
+            print(
+                f"Required {len(required)} set {len(required) - len(missing)} missing {len(absent)} empty {len(missing) - len(absent)}"
+            )
+            if not missing:
+                print("OK")
+            for k in absent:
+                print(k, "missing")
             for k in missing:
-                print(k, "empty" if k in b else "missing")
+                if k in b:
+                    print(k, "empty")
             return int(bool(missing))
         left = read(a.left)
         failed = False
         states = ["missing", "empty", "set"]
         labels = ["same", "right only", "left only", "different"]
+        print("LEFT", safe(a.left), "RIGHT", safe(a.right))
         print("KEY LEFT RIGHT RESULT")
         for k in sorted(left.keys() | b.keys()):
             x, y = [int(k in d) + bool(d.get(k)) for d in (left, b)]
             result = relation(x, y, left.get(k) == b.get(k))
+            if not result and a.diff_only:
+                continue
             print(k, states[x], states[y], labels[result])
             failed |= bool(result)
+        if a.diff_only and not failed:
+            print("0 differences")
         return int(failed)
     except (OSError, ValueError) as e:
         print(
-            "Invalid entry at line " + str(e.args[0])
-            if isinstance(e, ValueError)
-            else "File operation failed",
+            str(e) if isinstance(e, ValueError) else "File operation failed",
             file=sys.stderr,
         )
         return 2
